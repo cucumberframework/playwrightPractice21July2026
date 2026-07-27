@@ -4,21 +4,23 @@ test.describe("Webtable Eg",()=>{
 
     test('Webtable complete flow',async({page})=>{
         let webtable= new webTablepage(page);
-        await page.goto("https://rahulshettyacademy.com/AutomationPractice/");
-        await page.waitForTimeout(3000);
+        // Navigate with explicit wait for network idle
+        await page.goto("https://rahulshettyacademy.com/AutomationPractice/", { waitUntil: 'networkidle' });
+        
+        // Wait for the table to be visible instead of hardcoded timeout
         await expect(webtable.webtableCourses).toBeVisible();
         
-        //console.log(webtable.allCoursesRows.size());
+        // Get all rows
+        let allRowsElement = webtable.allCoursesRows;
         
-        //printing the content of the first row 
-        let allRowsElement =webtable.allCoursesRows;
-       // console.log(await webtable.allCoursesRows.nth(0).allTextContents());
-
-        //print complete detail of the row whihc has price 30 
-        //console.log(await webtable.allCoursesRows.allTextContents());
-        let requiredRow= await webtable.allCoursesRows.filter({hasText:'35'});
-        console.log(await requiredRow.allTextContents());
-
-
+        // Filter for the specific row with price 35
+        let requiredRow = await webtable.allCoursesRows.filter({hasText:'35'});
+        
+        // Get the text content
+        const rowContent = await requiredRow.allTextContents();
+        console.log("Row with price 35:", rowContent);
+        
+        // Assertion to ensure row exists
+        await expect(requiredRow.first()).toBeVisible();
     })
 })
